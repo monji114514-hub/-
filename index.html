@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f48fb1" />
+  <meta name="description" content="胎動を1タップで記録し、日別回数の推移を確認できるPWAアプリです。" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="胎動ログ" />
+  <title>胎動ログ</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <p class="eyebrow">胎動記録PWA</p>
+      <h1>胎動ログ</h1>
+    </div>
+    <button id="installButton" class="ghost-button hidden" type="button">ホームに追加</button>
+  </header>
+
+  <main class="app-shell">
+    <section class="card hero-card" aria-labelledby="todayTitle">
+      <div class="date-row">
+        <div>
+          <h2 id="todayTitle">今日の胎動</h2>
+          <p id="todayDate" class="muted"></p>
+        </div>
+        <div id="pregnancyWeek" class="week-badge hidden"></div>
+      </div>
+
+      <div class="count-panel">
+        <span class="count-label">本日の回数</span>
+        <strong id="todayCount">0</strong>
+        <span class="count-unit">回</span>
+      </div>
+
+      <button id="recordButton" class="record-button" type="button" aria-label="胎動を記録する">
+        胎動を記録
+      </button>
+      <div class="last-row">
+        <p id="lastRecordedText" class="last-recorded">まだ記録がありません</p>
+        <button id="quickUndoButton" class="inline-undo hidden" type="button">取り消し</button>
+      </div>
+    </section>
+
+    <section class="card warning-card" aria-label="医療的注意事項">
+      <strong>注意</strong>
+      <p>このアプリは記録用です。胎動がいつもより少ない、急に変化した、不安がある場合は、記録内容にかかわらず医療機関へ相談してください。</p>
+    </section>
+
+    <nav class="tab-nav" aria-label="表示切替">
+      <button class="tab-button active" data-tab="records" type="button">今日の記録</button>
+      <button class="tab-button" data-tab="trend" type="button">推移</button>
+      <button class="tab-button" data-tab="settings" type="button">設定</button>
+    </nav>
+
+    <section id="recordsTab" class="tab-panel active">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h2>今日の記録一覧</h2>
+            <p class="muted">誤って押した記録は削除できます。</p>
+          </div>
+          <button id="undoButton" class="small-button" type="button" disabled>直前を削除</button>
+        </div>
+        <ul id="recordList" class="record-list"></ul>
+      </div>
+    </section>
+
+    <section id="trendTab" class="tab-panel">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h2>胎動回数の推移</h2>
+            <p class="muted">日別の記録回数を表示します。</p>
+          </div>
+          <select id="rangeSelect" class="select-input" aria-label="表示期間">
+            <option value="7">7日</option>
+            <option value="14">14日</option>
+            <option value="30">30日</option>
+            <option value="all">全期間</option>
+          </select>
+        </div>
+        <div id="chart" class="chart" aria-label="日別胎動回数グラフ"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>日付</th><th>回数</th><th>最初</th><th>最後</th></tr>
+            </thead>
+            <tbody id="summaryTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="settingsTab" class="tab-panel">
+      <div class="card settings-card">
+        <h2>設定</h2>
+        <label>
+          利用者名
+          <input id="userNameInput" type="text" placeholder="例：本人" autocomplete="name" />
+        </label>
+        <label>
+          出産予定日
+          <input id="dueDateInput" type="date" />
+        </label>
+        <div class="button-row">
+          <button id="saveSettingsButton" class="primary-button" type="button">設定を保存</button>
+          <button id="exportCsvButton" class="secondary-button" type="button">CSV出力</button>
+        </div>
+        <div class="button-row backup-row">
+          <button id="exportJsonButton" class="secondary-button" type="button">バックアップ</button>
+          <button id="importJsonButton" class="secondary-button" type="button">復元</button>
+        </div>
+        <input id="importJsonInput" class="hidden" type="file" accept="application/json,.json" />
+        <button id="clearAllButton" class="danger-button" type="button">全記録を削除</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
